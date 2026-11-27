@@ -16,7 +16,7 @@ Anyone who receives a message that asks for money, a code, or a click — especi
 ## What it does
 
 1. **Red flags in the text, explained in plain words** — pressure to act fast, unusual payment (gift cards, crypto, wire, 電子マネー), requests for passwords / one-time codes / card numbers, threats (arrest, 差し押さえ), "too good to be true" offers (prizes, 還付金, guaranteed returns), secrecy, moving you to WhatsApp/LINE or a "new number", remote-access apps, and well-known brand names. Each flag is highlighted in your message.
-2. **Link analysis without opening anything** — look-alike domains (`paypa1`, `amaz0n`), homoglyphs and punycode (`аmazon.com` with a Cyrillic "а" → `xn--mazon-3ve.com`), the brand placed at the *start* of a hostname (`sagawa-exp.co.jp.delivery-check.top`), brand names in unofficial domains, URL shorteners, raw IP addresses (including decimal-encoded ones), the `@` userinfo trick, link text that shows a different address than the real destination, cheap throwaway TLDs, and plain `http`. Links are shown "defanged" (`hxxps://example[.]com`) and are **never rendered as clickable** or fetched.
+2. **Link analysis without opening anything** — look-alike domains (`paypa1`, `amaz0n`), homoglyphs and punycode (`аmazon.com` with a Cyrillic "а" → `xn--mazon-3ve.com`), the brand placed at the *start* of a hostname (`sagawa-exp[.]co[.]jp[.]delivery-check[.]top`), brand names in unofficial domains, URL shorteners, raw IP addresses (including decimal-encoded ones), the `@` userinfo trick, link text that shows a different address than the real destination, cheap throwaway TLDs, and plain `http`. Links are shown "defanged" (`hxxps://example[.]com`) and are **never rendered as clickable** or fetched.
 3. **A risk level with explicit uncertainty** — *No common signals / A few weak signals / Several warning signs / Strong warning signs*, always labelled **"Signals, not a verdict"**, with a list of what the check *cannot* know (real sender, who owns a site, scams with no visible tricks).
 4. **What to do instead** — steps tailored to the flags found (don't tap; open the official app or call the number on your card; never share a code; don't pay by gift card/crypto; call the person on a number you already have), plus where to report: **Japan** — Consumer Hotline 188, police consultation #9110, the Council of Anti-Phishing Japan (info@antiphishing.jp); **US** — reportfraud.ftc.gov, forward texts to 7726, ic3.gov, reportphishing@apwg.org.
 5. **English / 日本語 UI**, 28 built-in synthetic examples (scams, ordinary messages, and hard cases).
@@ -35,7 +35,7 @@ Open the live demo (works offline once loaded, on old phones, keyboard-only and 
 
 ## Before / after example (synthetic)
 
-> 【佐川急便】お荷物をお届けに上がりましたが不在の為持ち帰りました。下記よりご確認ください。https://sagawa-exp.co.jp.delivery-check.top/jp
+> 【佐川急便】お荷物をお届けに上がりましたが不在の為持ち帰りました。下記よりご確認ください。hxxps://sagawa-exp[.]co[.]jp[.]delivery-check[.]top/jp
 
 **Before:** the address starts with `sagawa-exp.co.jp`, the courier's real domain, so it looks official. A busy reader taps it and is asked to "pay a redelivery fee" with their card.
 

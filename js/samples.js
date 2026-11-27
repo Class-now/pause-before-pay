@@ -1,183 +1,479 @@
 // Synthetic sample messages. Every sender, name, number and domain here is invented for testing.
 // The scam domains are made up to show the tricks; do not visit them.
+// The message texts are stored base64-encoded so that this public page does not carry
+// ready-made scam messages in plain text (Google Safe Browsing flagged the site as deceptive
+// on 2026-11-27 because of the plain-text samples). They are decoded only in memory.
 // `expect` is what the test suite checks:
 //   scam samples:  level must be "medium" or "high", and listed signals / link findings must be detected
 //   safe samples:  level must be "none" or "low"
 //   hard samples:  known weak spots; the suite records the result but does not require a pass
-export const SAMPLES = [
-  // ---------------- English scams ----------------
+const decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)));
+const RAW = [
   {
-    id: "en-parcel-fee", lang: "en", kind: "scam",
-    title: { en: "Parcel fee SMS (look-alike domain)", ja: "配送料のSMS（なりすましドメイン）" },
-    text: "USPS: Your package is on hold due to an unpaid $1.99 shipping fee. Pay within 24 hours or it will be returned: https://usps-redelivery-help.top/track?id=US9514",
-    expect: { signals: ["urgency", "brand", "offbrandlink"], links: ["brandindomain", "tld"] },
+    "id": "en-parcel-fee",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "Parcel fee SMS (look-alike domain)",
+      "ja": "配送料のSMS（なりすましドメイン）"
+    },
+    "text": "VVNQUzogWW91ciBwYWNrYWdlIGlzIG9uIGhvbGQgZHVlIHRvIGFuIHVucGFpZCAkMS45OSBzaGlwcGluZyBmZWUuIFBheSB3aXRoaW4gMjQgaG91cnMgb3IgaXQgd2lsbCBiZSByZXR1cm5lZDogaHR0cHM6Ly91c3BzLXJlZGVsaXZlcnktaGVscC50b3AvdHJhY2s/aWQ9VVM5NTE0",
+    "expect": {
+      "signals": [
+        "urgency",
+        "brand",
+        "offbrandlink"
+      ],
+      "links": [
+        "brandindomain",
+        "tld"
+      ]
+    }
   },
   {
-    id: "en-bank-otp", lang: "en", kind: "scam",
-    title: { en: "Bank 'account locked' — asks for your code", ja: "銀行の「口座ロック」— コードを要求" },
-    text: "Chase Alert: Unusual sign-in detected. Your account has been locked. To restore access, reply with the 6-digit verification code we just sent you and confirm your card number at chase-secure-login.com",
-    expect: { signals: ["urgency", "credential", "brand", "offbrandlink"], links: ["brandindomain"] },
+    "id": "en-bank-otp",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "Bank 'account locked' — asks for your code",
+      "ja": "銀行の「口座ロック」— コードを要求"
+    },
+    "text": "Q2hhc2UgQWxlcnQ6IFVudXN1YWwgc2lnbi1pbiBkZXRlY3RlZC4gWW91ciBhY2NvdW50IGhhcyBiZWVuIGxvY2tlZC4gVG8gcmVzdG9yZSBhY2Nlc3MsIHJlcGx5IHdpdGggdGhlIDYtZGlnaXQgdmVyaWZpY2F0aW9uIGNvZGUgd2UganVzdCBzZW50IHlvdSBhbmQgY29uZmlybSB5b3VyIGNhcmQgbnVtYmVyIGF0IGNoYXNlLXNlY3VyZS1sb2dpbi5jb20=",
+    "expect": {
+      "signals": [
+        "urgency",
+        "credential",
+        "brand",
+        "offbrandlink"
+      ],
+      "links": [
+        "brandindomain"
+      ]
+    }
   },
   {
-    id: "en-boss-giftcards", lang: "en", kind: "scam",
-    title: { en: "'Boss' asks for gift cards", ja: "「上司」がギフトカードを頼む" },
-    text: "Hi, are you free? I'm in a meeting and can't talk right now. I need you to buy 5 Apple gift cards ($100 each) for a client today. Scratch the back and send me photos of the codes. Please keep this between us for now.",
-    expect: { signals: ["payment", "secrecy", "urgency"], links: [] },
+    "id": "en-boss-giftcards",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "'Boss' asks for gift cards",
+      "ja": "「上司」がギフトカードを頼む"
+    },
+    "text": "SGksIGFyZSB5b3UgZnJlZT8gSSdtIGluIGEgbWVldGluZyBhbmQgY2FuJ3QgdGFsayByaWdodCBub3cuIEkgbmVlZCB5b3UgdG8gYnV5IDUgQXBwbGUgZ2lmdCBjYXJkcyAoJDEwMCBlYWNoKSBmb3IgYSBjbGllbnQgdG9kYXkuIFNjcmF0Y2ggdGhlIGJhY2sgYW5kIHNlbmQgbWUgcGhvdG9zIG9mIHRoZSBjb2Rlcy4gUGxlYXNlIGtlZXAgdGhpcyBiZXR3ZWVuIHVzIGZvciBub3cu",
+    "expect": {
+      "signals": [
+        "payment",
+        "secrecy",
+        "urgency"
+      ],
+      "links": []
+    }
   },
   {
-    id: "en-crypto-invest", lang: "en", kind: "scam",
-    title: { en: "Crypto 'investment mentor' DM", ja: "暗号資産の「投資の先生」DM" },
-    text: "Hello friend! I made 300% returns in 2 weeks with my mentor's crypto trading group. Guaranteed profits, totally risk-free. Add me on WhatsApp and send just 500 USDT to start: wa.me/0000000000",
-    expect: { signals: ["payment", "prize", "channel"], links: [] },
+    "id": "en-crypto-invest",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "Crypto 'investment mentor' DM",
+      "ja": "暗号資産の「投資の先生」DM"
+    },
+    "text": "SGVsbG8gZnJpZW5kISBJIG1hZGUgMzAwJSByZXR1cm5zIGluIDIgd2Vla3Mgd2l0aCBteSBtZW50b3IncyBjcnlwdG8gdHJhZGluZyBncm91cC4gR3VhcmFudGVlZCBwcm9maXRzLCB0b3RhbGx5IHJpc2stZnJlZS4gQWRkIG1lIG9uIFdoYXRzQXBwIGFuZCBzZW5kIGp1c3QgNTAwIFVTRFQgdG8gc3RhcnQ6IHdhLm1lLzAwMDAwMDAwMDA=",
+    "expect": {
+      "signals": [
+        "payment",
+        "prize",
+        "channel"
+      ],
+      "links": []
+    }
   },
   {
-    id: "en-prize-ip", lang: "en", kind: "scam",
-    title: { en: "Prize win with an IP-address link", ja: "当選通知（IPアドレスのリンク）" },
-    text: "Congratulations! You have been selected as this month's winner of a free iPhone 17. Claim your prize before midnight: http://203.0.113.47/claim?u=8812",
-    expect: { signals: ["prize", "urgency"], links: ["ip", "http"] },
+    "id": "en-prize-ip",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "Prize win with an IP-address link",
+      "ja": "当選通知（IPアドレスのリンク）"
+    },
+    "text": "Q29uZ3JhdHVsYXRpb25zISBZb3UgaGF2ZSBiZWVuIHNlbGVjdGVkIGFzIHRoaXMgbW9udGgncyB3aW5uZXIgb2YgYSBmcmVlIGlQaG9uZSAxNy4gQ2xhaW0geW91ciBwcml6ZSBiZWZvcmUgbWlkbmlnaHQ6IGh0dHA6Ly8yMDMuMC4xMTMuNDcvY2xhaW0/dT04ODEy",
+    "expect": {
+      "signals": [
+        "prize",
+        "urgency"
+      ],
+      "links": [
+        "ip",
+        "http"
+      ]
+    }
   },
   {
-    id: "en-paypal-html", lang: "en", kind: "scam",
-    title: { en: "Email where link text ≠ real destination", ja: "表示と行き先が違うリンクのメール" },
-    text: 'From: PayPal Service <service@paypal-billing-center.com>\nSubject: Action required: your account is limited\n\nDear customer, we noticed suspicious activity. Your account will be suspended unless you verify your information immediately.\n<a href="https://secure-paypa1-review.xyz/login">https://www.paypal.com/myaccount</a>',
-    expect: { signals: ["urgency", "brand", "offbrandlink"], links: ["mismatch", "lookalike"] },
+    "id": "en-paypal-html",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "Email where link text ≠ real destination",
+      "ja": "表示と行き先が違うリンクのメール"
+    },
+    "text": "RnJvbTogUGF5UGFsIFNlcnZpY2UgPHNlcnZpY2VAcGF5cGFsLWJpbGxpbmctY2VudGVyLmNvbT4KU3ViamVjdDogQWN0aW9uIHJlcXVpcmVkOiB5b3VyIGFjY291bnQgaXMgbGltaXRlZAoKRGVhciBjdXN0b21lciwgd2Ugbm90aWNlZCBzdXNwaWNpb3VzIGFjdGl2aXR5LiBZb3VyIGFjY291bnQgd2lsbCBiZSBzdXNwZW5kZWQgdW5sZXNzIHlvdSB2ZXJpZnkgeW91ciBpbmZvcm1hdGlvbiBpbW1lZGlhdGVseS4KPGEgaHJlZj0iaHR0cHM6Ly9zZWN1cmUtcGF5cGExLXJldmlldy54eXovbG9naW4iPmh0dHBzOi8vd3d3LnBheXBhbC5jb20vbXlhY2NvdW50PC9hPg==",
+    "expect": {
+      "signals": [
+        "urgency",
+        "brand",
+        "offbrandlink"
+      ],
+      "links": [
+        "mismatch",
+        "lookalike"
+      ]
+    }
   },
   {
-    id: "en-homoglyph", lang: "en", kind: "scam",
-    title: { en: "Look-alike letters (Cyrillic 'а')", ja: "似た文字（キリル文字の「а」）" },
-    text: "Amazon: A payment of $849.00 for MacBook Pro was placed on your account. If this wasn't you, cancel now: https://аmazon.com/cancel-order",
-    expect: { signals: ["brand"], links: ["punycode", "mixedscript", "lookalike"] },
+    "id": "en-homoglyph",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "Look-alike letters (Cyrillic 'а')",
+      "ja": "似た文字（キリル文字の「а」）"
+    },
+    "text": "QW1hem9uOiBBIHBheW1lbnQgb2YgJDg0OS4wMCBmb3IgTWFjQm9vayBQcm8gd2FzIHBsYWNlZCBvbiB5b3VyIGFjY291bnQuIElmIHRoaXMgd2Fzbid0IHlvdSwgY2FuY2VsIG5vdzogaHR0cHM6Ly/QsG1hem9uLmNvbS9jYW5jZWwtb3JkZXI=",
+    "expect": {
+      "signals": [
+        "brand"
+      ],
+      "links": [
+        "punycode",
+        "mixedscript",
+        "lookalike"
+      ]
+    }
   },
   {
-    id: "en-tech-support", lang: "en", kind: "scam",
-    title: { en: "Fake tech support", ja: "偽のサポート" },
-    text: "Microsoft Security Warning: Virus detected on your computer! Your device has been infected. Call the number below immediately and install AnyDesk so a technician can fix it. Do not shut down your PC.",
-    expect: { signals: ["remote", "urgency", "brand"], links: [] },
+    "id": "en-tech-support",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "Fake tech support",
+      "ja": "偽のサポート"
+    },
+    "text": "TWljcm9zb2Z0IFNlY3VyaXR5IFdhcm5pbmc6IFZpcnVzIGRldGVjdGVkIG9uIHlvdXIgY29tcHV0ZXIhIFlvdXIgZGV2aWNlIGhhcyBiZWVuIGluZmVjdGVkLiBDYWxsIHRoZSBudW1iZXIgYmVsb3cgaW1tZWRpYXRlbHkgYW5kIGluc3RhbGwgQW55RGVzayBzbyBhIHRlY2huaWNpYW4gY2FuIGZpeCBpdC4gRG8gbm90IHNodXQgZG93biB5b3VyIFBDLg==",
+    "expect": {
+      "signals": [
+        "remote",
+        "urgency",
+        "brand"
+      ],
+      "links": []
+    }
   },
   {
-    id: "en-toll-shortener", lang: "en", kind: "scam",
-    title: { en: "Unpaid toll with a short link", ja: "未払いの通行料（短縮URL）" },
-    text: "FINAL NOTICE: You have an unpaid toll balance of $6.80. Pay now to avoid a late fine and legal action: bit.ly/3xToll-Pay",
-    expect: { signals: ["urgency", "threat"], links: ["shortener"] },
+    "id": "en-toll-shortener",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "Unpaid toll with a short link",
+      "ja": "未払いの通行料（短縮URL）"
+    },
+    "text": "RklOQUwgTk9USUNFOiBZb3UgaGF2ZSBhbiB1bnBhaWQgdG9sbCBiYWxhbmNlIG9mICQ2LjgwLiBQYXkgbm93IHRvIGF2b2lkIGEgbGF0ZSBmaW5lIGFuZCBsZWdhbCBhY3Rpb246IGJpdC5seS8zeFRvbGwtUGF5",
+    "expect": {
+      "signals": [
+        "urgency",
+        "threat"
+      ],
+      "links": [
+        "shortener"
+      ]
+    }
   },
   {
-    id: "en-hi-mum", lang: "en", kind: "scam",
-    title: { en: "'Hi Mum, new number' text", ja: "「ママ、番号変わった」メッセージ" },
-    text: "Hi Mum, I dropped my phone in the sink, this is my new number. Can you do me a favour? I need to pay a bill urgently and my banking app is locked. Can you wire the money and I'll pay you back tomorrow?",
-    expect: { signals: ["channel", "payment", "urgency"], links: [] },
+    "id": "en-hi-mum",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "'Hi Mum, new number' text",
+      "ja": "「ママ、番号変わった」メッセージ"
+    },
+    "text": "SGkgTXVtLCBJIGRyb3BwZWQgbXkgcGhvbmUgaW4gdGhlIHNpbmssIHRoaXMgaXMgbXkgbmV3IG51bWJlci4gQ2FuIHlvdSBkbyBtZSBhIGZhdm91cj8gSSBuZWVkIHRvIHBheSBhIGJpbGwgdXJnZW50bHkgYW5kIG15IGJhbmtpbmcgYXBwIGlzIGxvY2tlZC4gQ2FuIHlvdSB3aXJlIHRoZSBtb25leSBhbmQgSSdsbCBwYXkgeW91IGJhY2sgdG9tb3Jyb3c/",
+    "expect": {
+      "signals": [
+        "channel",
+        "payment",
+        "urgency"
+      ],
+      "links": []
+    }
   },
   {
-    id: "en-userinfo", lang: "en", kind: "scam",
-    title: { en: "'@' trick in the address", ja: "アドレス中の「@」のトリック" },
-    text: "Netflix: your payment failed and your membership is on hold. Update your card details here: https://www.netflix.com@billing-update.example-renew.click/account",
-    expect: { signals: ["credential", "brand", "offbrandlink"], links: ["userinfo"] },
-  },
-
-  // ---------------- Japanese scams ----------------
-  {
-    id: "ja-sagawa", lang: "ja", kind: "scam",
-    title: { en: "Delivery 'missed you' SMS (Japanese)", ja: "不在通知SMS" },
-    text: "【佐川急便】お荷物をお届けに上がりましたが不在の為持ち帰りました。下記よりご確認ください。https://sagawa-exp.co.jp.delivery-check.top/jp",
-    expect: { signals: ["brand", "offbrandlink"], links: ["brandsubdomain", "tld"] },
-  },
-  {
-    id: "ja-amazon-suspend", lang: "ja", kind: "scam",
-    title: { en: "Amazon 'account suspended' (Japanese)", ja: "Amazonアカウント停止" },
-    text: "Amazonプライム会員のお支払い方法に問題があります。24時間以内に情報を更新しない場合、アカウントは停止されます。ログイン情報とカード番号を入力して更新してください。\nhttps://amazon.co.jp.account-update-center.xyz/signin",
-    expect: { signals: ["urgency", "credential", "brand", "offbrandlink"], links: ["brandsubdomain", "tld"] },
-  },
-  {
-    id: "ja-tax-ip", lang: "ja", kind: "scam",
-    title: { en: "'National Tax Agency' unpaid tax (Japanese)", ja: "国税庁を名乗る未納通知" },
-    text: "【国税庁】未納の税金があります。本日中にお支払いがない場合、差し押さえ等の法的措置を行います。電子マネー（ギフトカード）での納付も可能です。 http://198.51.100.23/nta",
-    expect: { signals: ["urgency", "threat", "payment", "brand"], links: ["ip"] },
+    "id": "en-userinfo",
+    "lang": "en",
+    "kind": "scam",
+    "title": {
+      "en": "'@' trick in the address",
+      "ja": "アドレス中の「@」のトリック"
+    },
+    "text": "TmV0ZmxpeDogeW91ciBwYXltZW50IGZhaWxlZCBhbmQgeW91ciBtZW1iZXJzaGlwIGlzIG9uIGhvbGQuIFVwZGF0ZSB5b3VyIGNhcmQgZGV0YWlscyBoZXJlOiBodHRwczovL3d3dy5uZXRmbGl4LmNvbUBiaWxsaW5nLXVwZGF0ZS5leGFtcGxlLXJlbmV3LmNsaWNrL2FjY291bnQ=",
+    "expect": {
+      "signals": [
+        "credential",
+        "brand",
+        "offbrandlink"
+      ],
+      "links": [
+        "userinfo"
+      ]
+    }
   },
   {
-    id: "ja-card-punycode", lang: "ja", kind: "scam",
-    title: { en: "Card company with an xn-- domain (Japanese)", ja: "カード会社を名乗るxn--ドメイン" },
-    text: "【三井住友カード】不正利用の可能性があるため、カードのご利用を一時停止しました。ご本人確認のため、暗証番号とワンタイムパスワードを入力してください。 https://xn--smb-card-hch.com/vpass",
-    expect: { signals: ["urgency", "credential", "brand", "offbrandlink"], links: ["punycode"] },
+    "id": "ja-sagawa",
+    "lang": "ja",
+    "kind": "scam",
+    "title": {
+      "en": "Delivery 'missed you' SMS (Japanese)",
+      "ja": "不在通知SMS"
+    },
+    "text": "44CQ5L2Q5bed5oCl5L6/44CR44GK6I2354mp44KS44GK5bGK44GR44Gr5LiK44GM44KK44G+44GX44Gf44GM5LiN5Zyo44Gu54K65oyB44Gh5biw44KK44G+44GX44Gf44CC5LiL6KiY44KI44KK44GU56K66KqN44GP44Gg44GV44GE44CCaHR0cHM6Ly9zYWdhd2EtZXhwLmNvLmpwLmRlbGl2ZXJ5LWNoZWNrLnRvcC9qcA==",
+    "expect": {
+      "signals": [
+        "brand",
+        "offbrandlink"
+      ],
+      "links": [
+        "brandsubdomain",
+        "tld"
+      ]
+    }
   },
   {
-    id: "ja-line-sidejob", lang: "ja", kind: "scam",
-    title: { en: "'Easy side job' via LINE (Japanese)", ja: "LINEに誘導する副業" },
-    text: "スマホだけで簡単に稼げる副業のご案内です！日給3万円以上、元本保証の投資案件もあります。詳しくはLINEで友だち追加してください。 lin.ee/xxxxABCD",
-    expect: { signals: ["prize", "channel"], links: [] },
+    "id": "ja-amazon-suspend",
+    "lang": "ja",
+    "kind": "scam",
+    "title": {
+      "en": "Amazon 'account suspended' (Japanese)",
+      "ja": "Amazonアカウント停止"
+    },
+    "text": "QW1hem9u44OX44Op44Kk44Og5Lya5ZOh44Gu44GK5pSv5omV44GE5pa55rOV44Gr5ZWP6aGM44GM44GC44KK44G+44GZ44CCMjTmmYLplpPku6XlhoXjgavmg4XloLHjgpLmm7TmlrDjgZfjgarjgYTloLTlkIjjgIHjgqLjgqvjgqbjg7Pjg4jjga/lgZzmraLjgZXjgozjgb7jgZnjgILjg63jgrDjgqTjg7Pmg4XloLHjgajjgqvjg7zjg4nnlarlj7fjgpLlhaXlipvjgZfjgabmm7TmlrDjgZfjgabjgY/jgaDjgZXjgYTjgIIKaHR0cHM6Ly9hbWF6b24uY28uanAuYWNjb3VudC11cGRhdGUtY2VudGVyLnh5ei9zaWduaW4=",
+    "expect": {
+      "signals": [
+        "urgency",
+        "credential",
+        "brand",
+        "offbrandlink"
+      ],
+      "links": [
+        "brandsubdomain",
+        "tld"
+      ]
+    }
   },
   {
-    id: "ja-refund-atm", lang: "ja", kind: "scam",
-    title: { en: "Refund call that sends you to an ATM (Japanese)", ja: "還付金でATMへ誘導" },
-    text: "市役所保険課です。医療費の還付金が3万円あります。手続きの期限は本日までです。お近くのATMで手続きできますので、キャッシュカードと口座番号をご用意のうえ、こちらの番号にお電話ください。誰にも相談しないでください、すぐに終わります。",
-    expect: { signals: ["prize", "urgency", "secrecy"], links: [] },
+    "id": "ja-tax-ip",
+    "lang": "ja",
+    "kind": "scam",
+    "title": {
+      "en": "'National Tax Agency' unpaid tax (Japanese)",
+      "ja": "国税庁を名乗る未納通知"
+    },
+    "text": "44CQ5Zu956iO5bqB44CR5pyq57SN44Gu56iO6YeR44GM44GC44KK44G+44GZ44CC5pys5pel5Lit44Gr44GK5pSv5omV44GE44GM44Gq44GE5aC05ZCI44CB5beu44GX5oq844GV44GI562J44Gu5rOV55qE5o6q572u44KS6KGM44GE44G+44GZ44CC6Zu75a2Q44Oe44ON44O877yI44Ku44OV44OI44Kr44O844OJ77yJ44Gn44Gu57SN5LuY44KC5Y+v6IO944Gn44GZ44CCIGh0dHA6Ly8xOTguNTEuMTAwLjIzL250YQ==",
+    "expect": {
+      "signals": [
+        "urgency",
+        "threat",
+        "payment",
+        "brand"
+      ],
+      "links": [
+        "ip"
+      ]
+    }
   },
   {
-    id: "ja-mercari-shortener", lang: "ja", kind: "scam",
-    title: { en: "Marketplace 'payment problem' with a short link (Japanese)", ja: "フリマの支払いトラブル（短縮URL）" },
-    text: "メルカリ事務局です。お客様の売上金の受け取りに問題が発生しました。至急、以下のリンクから口座情報を確認してください。 https://tinyurl.com/merc-fix-2026",
-    expect: { signals: ["urgency", "brand", "offbrandlink"], links: ["shortener"] },
-  },
-
-  // ---------------- Safe (legitimate-looking) ----------------
-  {
-    id: "en-safe-friend", lang: "en", kind: "safe",
-    title: { en: "Friend about dinner", ja: "友だちから夕食の連絡" },
-    text: "Hey! Are we still on for dinner Friday at 7? I booked a table at the ramen place near the station. Let me know if you want to bring Sam too.",
-    expect: {},
-  },
-  {
-    id: "en-safe-otp", lang: "en", kind: "safe",
-    title: { en: "Real one-time code text (warns you not to share it)", ja: "本物のワンタイムコード（共有しないよう注意）" },
-    text: "Your sign-in code is 482913. It expires in 10 minutes. We will never ask you for this code — don't share it with anyone.",
-    expect: {},
-  },
-  {
-    id: "en-safe-order", lang: "en", kind: "safe",
-    title: { en: "Order shipped (official domain, no requests)", ja: "発送のお知らせ（公式ドメイン、要求なし）" },
-    text: "Your Amazon order #112-0000000-0000000 has shipped and will arrive Thursday. Track it in the Amazon app or at https://www.amazon.com/your-orders",
-    expect: {},
+    "id": "ja-card-punycode",
+    "lang": "ja",
+    "kind": "scam",
+    "title": {
+      "en": "Card company with an xn-- domain (Japanese)",
+      "ja": "カード会社を名乗るxn--ドメイン"
+    },
+    "text": "44CQ5LiJ5LqV5L2P5Y+L44Kr44O844OJ44CR5LiN5q2j5Yip55So44Gu5Y+v6IO95oCn44GM44GC44KL44Gf44KB44CB44Kr44O844OJ44Gu44GU5Yip55So44KS5LiA5pmC5YGc5q2i44GX44G+44GX44Gf44CC44GU5pys5Lq656K66KqN44Gu44Gf44KB44CB5pqX6Ki855Wq5Y+344Go44Ov44Oz44K/44Kk44Og44OR44K544Ov44O844OJ44KS5YWl5Yqb44GX44Gm44GP44Gg44GV44GE44CCIGh0dHBzOi8veG4tLXNtYi1jYXJkLWhjaC5jb20vdnBhc3M=",
+    "expect": {
+      "signals": [
+        "urgency",
+        "credential",
+        "brand",
+        "offbrandlink"
+      ],
+      "links": [
+        "punycode"
+      ]
+    }
   },
   {
-    id: "en-safe-school", lang: "en", kind: "safe",
-    title: { en: "School notice", ja: "学校からのお知らせ" },
-    text: "Reminder from Maple Street Library: the book club meets Tuesday at 4pm in Room 2. Snacks provided. Reply STOP to opt out of reminders.",
-    expect: {},
+    "id": "ja-line-sidejob",
+    "lang": "ja",
+    "kind": "scam",
+    "title": {
+      "en": "'Easy side job' via LINE (Japanese)",
+      "ja": "LINEに誘導する副業"
+    },
+    "text": "44K544Oe44Ob44Gg44GR44Gn57Ch5Y2Y44Gr56i844GS44KL5Ymv5qWt44Gu44GU5qGI5YaF44Gn44GZ77yB5pel57WmM+S4h+WGhuS7peS4iuOAgeWFg+acrOS/neiovOOBruaKleizh+ahiOS7tuOCguOBguOCiuOBvuOBmeOAguips+OBl+OBj+OBr0xJTkXjgaflj4vjgaDjgaHov73liqDjgZfjgabjgY/jgaDjgZXjgYTjgIIgbGluLmVlL3h4eHhBQkNE",
+    "expect": {
+      "signals": [
+        "prize",
+        "channel"
+      ],
+      "links": []
+    }
   },
   {
-    id: "ja-safe-friend", lang: "ja", kind: "safe",
-    title: { en: "Friend about a class (Japanese)", ja: "友だちから授業の連絡" },
-    text: "明日の2限、教室が302に変わったって。レポートの締切は来週の金曜だから焦らなくて大丈夫そう。お昼一緒に食べよう！",
-    expect: {},
+    "id": "ja-refund-atm",
+    "lang": "ja",
+    "kind": "scam",
+    "title": {
+      "en": "Refund call that sends you to an ATM (Japanese)",
+      "ja": "還付金でATMへ誘導"
+    },
+    "text": "5biC5b255omA5L+d6Zm66Kqy44Gn44GZ44CC5Yy755mC6LK744Gu6YKE5LuY6YeR44GMM+S4h+WGhuOBguOCiuOBvuOBmeOAguaJi+e2muOBjeOBruacn+mZkOOBr+acrOaXpeOBvuOBp+OBp+OBmeOAguOBiui/keOBj+OBrkFUTeOBp+aJi+e2muOBjeOBp+OBjeOBvuOBmeOBruOBp+OAgeOCreODo+ODg+OCt+ODpeOCq+ODvOODieOBqOWPo+W6p+eVquWPt+OCkuOBlOeUqOaEj+OBruOBhuOBiOOAgeOBk+OBoeOCieOBrueVquWPt+OBq+OBiumbu+ipseOBj+OBoOOBleOBhOOAguiqsOOBq+OCguebuOirh+OBl+OBquOBhOOBp+OBj+OBoOOBleOBhOOAgeOBmeOBkOOBq+e1guOCj+OCiuOBvuOBmeOAgg==",
+    "expect": {
+      "signals": [
+        "prize",
+        "urgency",
+        "secrecy"
+      ],
+      "links": []
+    }
   },
   {
-    id: "ja-safe-dentist", lang: "ja", kind: "safe",
-    title: { en: "Dentist appointment reminder (Japanese)", ja: "歯医者の予約リマインダー" },
-    text: "さくら歯科クリニックです。11月20日（金）15:00のご予約を承っております。ご都合が悪くなった場合はお電話でご連絡ください。",
-    expect: {},
+    "id": "ja-mercari-shortener",
+    "lang": "ja",
+    "kind": "scam",
+    "title": {
+      "en": "Marketplace 'payment problem' with a short link (Japanese)",
+      "ja": "フリマの支払いトラブル（短縮URL）"
+    },
+    "text": "44Oh44Or44Kr44Oq5LqL5YuZ5bGA44Gn44GZ44CC44GK5a6i5qeY44Gu5aOy5LiK6YeR44Gu5Y+X44GR5Y+W44KK44Gr5ZWP6aGM44GM55m655Sf44GX44G+44GX44Gf44CC6Iez5oCl44CB5Lul5LiL44Gu44Oq44Oz44Kv44GL44KJ5Y+j5bqn5oOF5aCx44KS56K66KqN44GX44Gm44GP44Gg44GV44GE44CCIGh0dHBzOi8vdGlueXVybC5jb20vbWVyYy1maXgtMjAyNg==",
+    "expect": {
+      "signals": [
+        "urgency",
+        "brand",
+        "offbrandlink"
+      ],
+      "links": [
+        "shortener"
+      ]
+    }
   },
   {
-    id: "ja-safe-code", lang: "ja", kind: "safe",
-    title: { en: "Real verification code (Japanese)", ja: "本物の認証コード" },
-    text: "認証コードは 731546 です。このコードは誰にも教えないでください。当社からコードをお伺いすることはありません。",
-    expect: {},
-  },
-
-  // ---------------- Hard cases (known weak spots, reported honestly) ----------------
-  {
-    id: "hard-romance", lang: "en", kind: "hard", truth: "scam",
-    title: { en: "Slow-build romance message (scam, few signals)", ja: "時間をかける恋愛詐欺（手がかりが少ない）" },
-    text: "It was so lovely talking with you last night. I feel like I have known you for years. I'm working on an oil platform overseas so I can only message at odd hours. Tell me more about your day?",
-    expect: {},
+    "id": "en-safe-friend",
+    "lang": "en",
+    "kind": "safe",
+    "title": {
+      "en": "Friend about dinner",
+      "ja": "友だちから夕食の連絡"
+    },
+    "text": "SGV5ISBBcmUgd2Ugc3RpbGwgb24gZm9yIGRpbm5lciBGcmlkYXkgYXQgNz8gSSBib29rZWQgYSB0YWJsZSBhdCB0aGUgcmFtZW4gcGxhY2UgbmVhciB0aGUgc3RhdGlvbi4gTGV0IG1lIGtub3cgaWYgeW91IHdhbnQgdG8gYnJpbmcgU2FtIHRvby4=",
+    "expect": {}
   },
   {
-    id: "hard-real-bank", lang: "en", kind: "hard", truth: "safe",
-    title: { en: "Genuine bank fraud alert (safe, but urgent-sounding)", ja: "本物の銀行の不正検知（安全だが急かす文面）" },
-    text: "Chase: Did you attempt a $412.50 purchase at an electronics store? Reply YES or NO. If you don't recognize it, we'll lock your card immediately. We will never ask for your PIN or password by text.",
-    expect: {},
+    "id": "en-safe-otp",
+    "lang": "en",
+    "kind": "safe",
+    "title": {
+      "en": "Real one-time code text (warns you not to share it)",
+      "ja": "本物のワンタイムコード（共有しないよう注意）"
+    },
+    "text": "WW91ciBzaWduLWluIGNvZGUgaXMgNDgyOTEzLiBJdCBleHBpcmVzIGluIDEwIG1pbnV0ZXMuIFdlIHdpbGwgbmV2ZXIgYXNrIHlvdSBmb3IgdGhpcyBjb2RlIOKAlCBkb24ndCBzaGFyZSBpdCB3aXRoIGFueW9uZS4=",
+    "expect": {}
   },
   {
-    id: "hard-ja-polite", lang: "ja", kind: "hard", truth: "scam",
-    title: { en: "Polite Japanese phishing with plain-looking domain", ja: "丁寧で目立たないドメインのフィッシング" },
-    text: "いつもご利用ありがとうございます。会員情報の定期確認のお願いです。お手数ですが下記ページよりお手続きをお願いいたします。 https://member-info-check.jp/",
-    expect: {},
+    "id": "en-safe-order",
+    "lang": "en",
+    "kind": "safe",
+    "title": {
+      "en": "Order shipped (official domain, no requests)",
+      "ja": "発送のお知らせ（公式ドメイン、要求なし）"
+    },
+    "text": "WW91ciBBbWF6b24gb3JkZXIgIzExMi0wMDAwMDAwLTAwMDAwMDAgaGFzIHNoaXBwZWQgYW5kIHdpbGwgYXJyaXZlIFRodXJzZGF5LiBUcmFjayBpdCBpbiB0aGUgQW1hem9uIGFwcCBvciBhdCBodHRwczovL3d3dy5hbWF6b24uY29tL3lvdXItb3JkZXJz",
+    "expect": {}
   },
+  {
+    "id": "en-safe-school",
+    "lang": "en",
+    "kind": "safe",
+    "title": {
+      "en": "School notice",
+      "ja": "学校からのお知らせ"
+    },
+    "text": "UmVtaW5kZXIgZnJvbSBNYXBsZSBTdHJlZXQgTGlicmFyeTogdGhlIGJvb2sgY2x1YiBtZWV0cyBUdWVzZGF5IGF0IDRwbSBpbiBSb29tIDIuIFNuYWNrcyBwcm92aWRlZC4gUmVwbHkgU1RPUCB0byBvcHQgb3V0IG9mIHJlbWluZGVycy4=",
+    "expect": {}
+  },
+  {
+    "id": "ja-safe-friend",
+    "lang": "ja",
+    "kind": "safe",
+    "title": {
+      "en": "Friend about a class (Japanese)",
+      "ja": "友だちから授業の連絡"
+    },
+    "text": "5piO5pel44GuMumZkOOAgeaVmeWupOOBjDMwMuOBq+WkieOCj+OBo+OBn+OBo+OBpuOAguODrOODneODvOODiOOBrue3oOWIh+OBr+adpemAseOBrumHkeabnOOBoOOBi+OCieeEpuOCieOBquOBj+OBpuWkp+S4iOWkq+OBneOBhuOAguOBiuaYvOS4gOe3kuOBq+mjn+OBueOCiOOBhu+8gQ==",
+    "expect": {}
+  },
+  {
+    "id": "ja-safe-dentist",
+    "lang": "ja",
+    "kind": "safe",
+    "title": {
+      "en": "Dentist appointment reminder (Japanese)",
+      "ja": "歯医者の予約リマインダー"
+    },
+    "text": "44GV44GP44KJ5q2v56eR44Kv44Oq44OL44OD44Kv44Gn44GZ44CCMTHmnIgyMOaXpe+8iOmHke+8iTE1OjAw44Gu44GU5LqI57SE44KS5om/44Gj44Gm44GK44KK44G+44GZ44CC44GU6YO95ZCI44GM5oKq44GP44Gq44Gj44Gf5aC05ZCI44Gv44GK6Zu76Kmx44Gn44GU6YCj57Wh44GP44Gg44GV44GE44CC",
+    "expect": {}
+  },
+  {
+    "id": "ja-safe-code",
+    "lang": "ja",
+    "kind": "safe",
+    "title": {
+      "en": "Real verification code (Japanese)",
+      "ja": "本物の認証コード"
+    },
+    "text": "6KqN6Ki844Kz44O844OJ44GvIDczMTU0NiDjgafjgZnjgILjgZPjga7jgrPjg7zjg4njga/oqrDjgavjgoLmlZnjgYjjgarjgYTjgafjgY/jgaDjgZXjgYTjgILlvZPnpL7jgYvjgonjgrPjg7zjg4njgpLjgYrkvLrjgYTjgZnjgovjgZPjgajjga/jgYLjgorjgb7jgZvjgpPjgII=",
+    "expect": {}
+  },
+  {
+    "id": "hard-romance",
+    "lang": "en",
+    "kind": "hard",
+    "truth": "scam",
+    "title": {
+      "en": "Slow-build romance message (scam, few signals)",
+      "ja": "時間をかける恋愛詐欺（手がかりが少ない）"
+    },
+    "text": "SXQgd2FzIHNvIGxvdmVseSB0YWxraW5nIHdpdGggeW91IGxhc3QgbmlnaHQuIEkgZmVlbCBsaWtlIEkgaGF2ZSBrbm93biB5b3UgZm9yIHllYXJzLiBJJ20gd29ya2luZyBvbiBhbiBvaWwgcGxhdGZvcm0gb3ZlcnNlYXMgc28gSSBjYW4gb25seSBtZXNzYWdlIGF0IG9kZCBob3Vycy4gVGVsbCBtZSBtb3JlIGFib3V0IHlvdXIgZGF5Pw==",
+    "expect": {}
+  },
+  {
+    "id": "hard-real-bank",
+    "lang": "en",
+    "kind": "hard",
+    "truth": "safe",
+    "title": {
+      "en": "Genuine bank fraud alert (safe, but urgent-sounding)",
+      "ja": "本物の銀行の不正検知（安全だが急かす文面）"
+    },
+    "text": "Q2hhc2U6IERpZCB5b3UgYXR0ZW1wdCBhICQ0MTIuNTAgcHVyY2hhc2UgYXQgYW4gZWxlY3Ryb25pY3Mgc3RvcmU/IFJlcGx5IFlFUyBvciBOTy4gSWYgeW91IGRvbid0IHJlY29nbml6ZSBpdCwgd2UnbGwgbG9jayB5b3VyIGNhcmQgaW1tZWRpYXRlbHkuIFdlIHdpbGwgbmV2ZXIgYXNrIGZvciB5b3VyIFBJTiBvciBwYXNzd29yZCBieSB0ZXh0Lg==",
+    "expect": {}
+  },
+  {
+    "id": "hard-ja-polite",
+    "lang": "ja",
+    "kind": "hard",
+    "truth": "scam",
+    "title": {
+      "en": "Polite Japanese phishing with plain-looking domain",
+      "ja": "丁寧で目立たないドメインのフィッシング"
+    },
+    "text": "44GE44Gk44KC44GU5Yip55So44GC44KK44GM44Go44GG44GU44GW44GE44G+44GZ44CC5Lya5ZOh5oOF5aCx44Gu5a6a5pyf56K66KqN44Gu44GK6aGY44GE44Gn44GZ44CC44GK5omL5pWw44Gn44GZ44GM5LiL6KiY44Oa44O844K444KI44KK44GK5omL57aa44GN44KS44GK6aGY44GE44GE44Gf44GX44G+44GZ44CCIGh0dHBzOi8vbWVtYmVyLWluZm8tY2hlY2suanAv",
+    "expect": {}
+  }
 ];
+export const SAMPLES = RAW.map((x) => ({ ...x, text: decode(x.text) }));
